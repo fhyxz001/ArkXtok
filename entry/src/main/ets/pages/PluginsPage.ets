@@ -4,6 +4,16 @@ import { util } from '@kit.ArkTS';
 import { fetchText } from '../plugin/PluginEngine';
 import { parsePlugin, pluginHost, pluginIsHttps, PluginOption, PluginSpec } from '../plugin/PluginSpec';
 import { InstalledPlugin } from '../plugin/PluginStore';
+import {
+  COLOR_BG,
+  COLOR_BORDER,
+  COLOR_CARD,
+  COLOR_CYAN,
+  COLOR_FILL,
+  COLOR_HEART,
+  COLOR_MUTED,
+  COLOR_WHITE
+} from '../components/Theme';
 
 const MAX_PLUGIN_BYTES: number = 1024 * 1024;
 
@@ -159,55 +169,60 @@ export struct PluginsPage {
     if (this.pendingSpec !== null) {
       Column({ space: 8 }) {
         Text('导入预览')
-          .fontSize(17)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#FFFFFF')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(COLOR_MUTED)
         Text(`${this.pendingSpec.name}  v${this.pendingSpec.version}`)
-          .fontSize(15)
-          .fontColor('#EEEEEE')
+          .fontSize(16)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(COLOR_WHITE)
         if (this.pendingSpec.author.length > 0) {
           Text(`作者：${this.pendingSpec.author}`)
             .fontSize(13)
-            .fontColor('#AAAAAA')
+            .fontColor(COLOR_MUTED)
         }
         if (this.pendingSpec.description.length > 0) {
           Text(this.pendingSpec.description)
             .fontSize(13)
-            .fontColor('#AAAAAA')
+            .fontColor(COLOR_MUTED)
         }
         Text(`请求域名：${pluginHost(this.pendingSpec.request.url)}`)
           .fontSize(13)
-          .fontColor('#FFCC66')
+          .fontColor(COLOR_CYAN)
         if (!pluginIsHttps(this.pendingSpec)) {
           Text('⚠ 该插件使用 http 明文请求，确认来源可信再启用')
             .fontSize(13)
-            .fontColor('#FF6666')
+            .fontColor(COLOR_HEART)
         }
         if (this.pendingSpec.channels.length > 0) {
           Text(`频道：${this.pendingSpec.channels.map((c: PluginOption) => c.label).join(' / ')}`)
             .fontSize(13)
-            .fontColor('#AAAAAA')
+            .fontColor(COLOR_MUTED)
         }
         if (this.existingVersion(this.pendingSpec.id).length > 0) {
           Text(`已装有同 id 插件（v${this.existingVersion(this.pendingSpec.id)}），导入将覆盖更新`)
             .fontSize(13)
-            .fontColor('#FFCC66')
+            .fontColor(COLOR_CYAN)
         }
         Row({ space: 12 }) {
           Button('确认导入并启用')
-            .fontSize(15)
-            .backgroundColor('#FE2C55')
-            .fontColor('#FFFFFF')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .backgroundColor(COLOR_HEART)
+            .fontColor('#000000')
             .borderRadius(20)
+            .padding({ top: 10, bottom: 10 })
             .layoutWeight(1)
             .onClick(() => {
               this.confirmImport();
             })
           Button('取消')
-            .fontSize(15)
-            .backgroundColor('#333333')
-            .fontColor('#FFFFFF')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .backgroundColor(COLOR_FILL)
+            .fontColor(COLOR_WHITE)
             .borderRadius(20)
+            .padding({ top: 10, bottom: 10 })
             .layoutWeight(1)
             .onClick(() => {
               this.pendingSpec = null;
@@ -219,8 +234,8 @@ export struct PluginsPage {
       .alignItems(HorizontalAlign.Start)
       .width('100%')
       .padding(16)
-      .backgroundColor('#1E1E1E')
-      .borderRadius(12)
+      .backgroundColor(COLOR_CARD)
+      .borderRadius(14)
     }
   }
 
@@ -230,27 +245,28 @@ export struct PluginsPage {
       Row() {
         Text(installed.spec.name)
           .fontSize(16)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#FFFFFF')
+          .fontWeight(FontWeight.Medium)
+          .fontColor(COLOR_WHITE)
           .layoutWeight(1)
         if (installed.spec.id === this.activeId) {
           Text('已启用')
-            .fontSize(12)
-            .fontColor('#FFFFFF')
-            .backgroundColor('#FE2C55')
-            .borderRadius(10)
-            .padding({ left: 10, right: 10, top: 3, bottom: 3 })
+            .fontSize(11)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#000000')
+            .backgroundColor(COLOR_HEART)
+            .borderRadius(6)
+            .padding({ left: 8, right: 8, top: 3, bottom: 3 })
         }
       }
       .width('100%')
       Text(`v${installed.spec.version} · ${pluginHost(installed.spec.request.url)}` +
         (installed.spec.author.length > 0 ? ` · ${installed.spec.author}` : ''))
-        .fontSize(13)
-        .fontColor('#999999')
+        .fontSize(12)
+        .fontColor(COLOR_MUTED)
       if (installed.spec.description.length > 0) {
         Text(installed.spec.description)
           .fontSize(13)
-          .fontColor('#AAAAAA')
+          .fontColor(COLOR_MUTED)
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
@@ -258,18 +274,22 @@ export struct PluginsPage {
         if (installed.spec.id !== this.activeId) {
           Button('启用')
             .fontSize(14)
-            .backgroundColor('#FE2C55')
-            .fontColor('#FFFFFF')
-            .borderRadius(16)
+            .fontWeight(FontWeight.Medium)
+            .backgroundColor(COLOR_HEART)
+            .fontColor('#000000')
+            .borderRadius(18)
+            .padding({ left: 22, right: 22, top: 8, bottom: 8 })
             .onClick(() => {
               this.onActivate(installed.spec.id);
             })
         }
         Button('删除')
           .fontSize(14)
-          .backgroundColor('#333333')
-          .fontColor('#FF8888')
-          .borderRadius(16)
+          .fontWeight(FontWeight.Medium)
+          .backgroundColor(COLOR_FILL)
+          .fontColor(COLOR_HEART)
+          .borderRadius(18)
+          .padding({ left: 22, right: 22, top: 8, bottom: 8 })
           .onClick(() => {
             this.onRemove(installed.spec.id);
           })
@@ -277,9 +297,9 @@ export struct PluginsPage {
     }
     .alignItems(HorizontalAlign.Start)
     .width('100%')
-    .padding(14)
-    .backgroundColor('#1A1A1A')
-    .borderRadius(12)
+    .padding(16)
+    .backgroundColor(COLOR_CARD)
+    .borderRadius(14)
   }
 
   build() {
@@ -288,21 +308,25 @@ export struct PluginsPage {
         Text('数据源插件')
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
-          .fontColor('#FFFFFF')
+          .fontColor(COLOR_WHITE)
           .width('100%')
+          .margin({ top: 8 })
         Text('ArkXtok 不内置数据源。导入一个 JSON 插件后，首页和发现页会按插件声明的频道刷视频。')
-          .fontSize(13)
-          .fontColor('#999999')
+          .fontSize(14)
+          .lineHeight(21)
+          .fontColor(COLOR_MUTED)
           .width('100%')
 
         this.previewPanel()
 
-        Row({ space: 10 }) {
+        Row({ space: 6 }) {
           Button('文件导入')
             .fontSize(14)
-            .backgroundColor('#FE2C55')
-            .fontColor('#FFFFFF')
-            .borderRadius(18)
+            .fontWeight(FontWeight.Medium)
+            .backgroundColor(COLOR_HEART)
+            .fontColor('#000000')
+            .borderRadius(10)
+            .padding({ top: 11, bottom: 11 })
             .layoutWeight(1)
             .enabled(!this.busy)
             .onClick(() => {
@@ -310,41 +334,52 @@ export struct PluginsPage {
             })
           Button('URL 导入')
             .fontSize(14)
-            .backgroundColor(this.importMode === 'url' ? '#FE2C55' : '#333333')
-            .fontColor('#FFFFFF')
-            .borderRadius(18)
+            .fontWeight(FontWeight.Medium)
+            .backgroundColor(this.importMode === 'url' ? COLOR_WHITE : COLOR_FILL)
+            .fontColor(this.importMode === 'url' ? '#000000' : COLOR_MUTED)
+            .borderRadius(10)
+            .padding({ top: 11, bottom: 11 })
             .layoutWeight(1)
             .onClick(() => {
               this.importMode = this.importMode === 'url' ? '' : 'url';
             })
           Button('粘贴导入')
             .fontSize(14)
-            .backgroundColor(this.importMode === 'paste' ? '#FE2C55' : '#333333')
-            .fontColor('#FFFFFF')
-            .borderRadius(18)
+            .fontWeight(FontWeight.Medium)
+            .backgroundColor(this.importMode === 'paste' ? COLOR_WHITE : COLOR_FILL)
+            .fontColor(this.importMode === 'paste' ? '#000000' : COLOR_MUTED)
+            .borderRadius(10)
+            .padding({ top: 11, bottom: 11 })
             .layoutWeight(1)
             .onClick(() => {
               this.importMode = this.importMode === 'paste' ? '' : 'paste';
             })
         }
         .width('100%')
+        .padding(6)
+        .backgroundColor(COLOR_CARD)
+        .borderRadius(14)
 
         if (this.importMode === 'url') {
           Column({ space: 10 }) {
             TextInput({ placeholder: '粘贴插件 JSON 直链', text: this.urlInput })
               .fontSize(14)
-              .fontColor('#FFFFFF')
-              .placeholderColor('#777777')
-              .backgroundColor('#1A1A1A')
+              .fontColor(COLOR_WHITE)
+              .placeholderColor(COLOR_MUTED)
+              .backgroundColor(COLOR_CARD)
+              .border({ width: 1, color: COLOR_BORDER })
               .borderRadius(10)
+              .padding({ left: 14, right: 14, top: 12, bottom: 12 })
               .onChange((value: string) => {
                 this.urlInput = value;
               })
             Button(this.busy ? '下载中…' : '下载并预览')
-              .fontSize(15)
-              .backgroundColor('#FE2C55')
-              .fontColor('#FFFFFF')
-              .borderRadius(18)
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .backgroundColor(COLOR_HEART)
+              .fontColor('#000000')
+              .borderRadius(20)
+              .padding({ top: 11, bottom: 11 })
               .width('100%')
               .enabled(!this.busy)
               .onClick(() => {
@@ -358,19 +393,23 @@ export struct PluginsPage {
           Column({ space: 10 }) {
             TextArea({ placeholder: '粘贴插件 JSON 全文', text: this.pasteInput })
               .fontSize(13)
-              .fontColor('#FFFFFF')
-              .placeholderColor('#777777')
-              .backgroundColor('#1A1A1A')
+              .fontColor(COLOR_WHITE)
+              .placeholderColor(COLOR_MUTED)
+              .backgroundColor(COLOR_CARD)
+              .border({ width: 1, color: COLOR_BORDER })
               .borderRadius(10)
+              .padding(14)
               .height(180)
               .onChange((value: string) => {
                 this.pasteInput = value;
               })
             Button('校验并预览')
-              .fontSize(15)
-              .backgroundColor('#FE2C55')
-              .fontColor('#FFFFFF')
-              .borderRadius(18)
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .backgroundColor(COLOR_HEART)
+              .fontColor('#000000')
+              .borderRadius(20)
+              .padding({ top: 11, bottom: 11 })
               .width('100%')
               .onClick(() => {
                 this.beginPreview(this.pasteInput, 'paste', '');
@@ -382,29 +421,50 @@ export struct PluginsPage {
         if (this.errorText.length > 0) {
           Text(this.errorText)
             .fontSize(13)
-            .fontColor('#FF8888')
+            .lineHeight(19)
+            .fontColor('#FFB3C1')
             .width('100%')
+            .padding(12)
+            .backgroundColor('#3A141D')
+            .borderRadius(10)
         }
 
         if (this.plugins.length === 0) {
-          Text('还没有安装任何插件')
-            .fontSize(15)
-            .fontColor('#888888')
-            .width('100%')
-            .textAlign(TextAlign.Center)
-            .padding({ top: 24, bottom: 24 })
+          Column({ space: 14 }) {
+            Text('▦')
+              .fontSize(30)
+              .fontColor(COLOR_MUTED)
+              .width(76)
+              .height(76)
+              .textAlign(TextAlign.Center)
+              .backgroundColor('#17FFFFFF')
+              .borderRadius(38)
+              .lineHeight(76)
+            Text('还没有安装任何插件')
+              .fontSize(14)
+              .fontColor(COLOR_MUTED)
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Center)
+          .padding({ top: 36, bottom: 36 })
         } else {
+          Text('已安装')
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(COLOR_MUTED)
+            .width('100%')
+            .margin({ top: 6 })
           ForEach(this.plugins, (installed: InstalledPlugin) => {
             this.pluginCard(installed)
           }, (installed: InstalledPlugin) => installed.spec.id)
         }
       }
       .width('100%')
-      .padding(16)
+      .padding({ left: 16, right: 16, top: 16, bottom: 24 })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#000000')
+    .backgroundColor(COLOR_BG)
     .scrollBar(BarState.Off)
   }
 }

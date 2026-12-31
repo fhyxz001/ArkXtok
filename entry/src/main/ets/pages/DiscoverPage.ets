@@ -1,9 +1,14 @@
 import { formatCount, formatDuration, MediaItem } from '../model/MediaItem';
+import { COLOR_BG, COLOR_CARD, COLOR_MUTED, COLOR_WHITE } from '../components/Theme';
 
-/** 发现：双列瀑布流封面墙，点击跳首页对应位置播放 */
+/**
+ * 发现：双列瀑布流封面墙，点击跳首页对应位置播放。
+ * 卡片无底色：封面圆角 8 + 底部渐变托播放数/时长，标题与作者在封面下方。
+ */
 @Component
 export struct DiscoverPage {
   @Prop items: MediaItem[] = [];
+  @Prop topInset: number = 0;
   @Link refreshing: boolean;
   onSelect: (index: number) => void = (_index: number) => {
   };
@@ -12,68 +17,93 @@ export struct DiscoverPage {
   onRefresh: () => void = () => {
   };
 
+  private titleText(item: MediaItem): string {
+    if (item.title.length > 0) {
+      return item.title;
+    }
+    if (item.author.length > 0) {
+      return item.author.startsWith('@') ? item.author : `@${item.author}`;
+    }
+    return '视频';
+  }
+
   @Builder
   coverCard(item: MediaItem, index: number) {
     Column() {
-      Stack({ alignContent: Alignment.BottomEnd }) {
+      Stack({ alignContent: Alignment.BottomStart }) {
         if (item.thumbnail.length > 0) {
           Image(item.thumbnail)
             .width('100%')
-            .aspectRatio(0.72)
+            .aspectRatio(0.82)
             .objectFit(ImageFit.Cover)
-            .borderRadius({ topLeft: 8, topRight: 8 })
-            .backgroundColor('#222222')
+            .borderRadius(8)
+            .backgroundColor(COLOR_CARD)
         } else {
-          Column()
-            .width('100%')
-            .aspectRatio(0.72)
-            .backgroundColor('#222222')
-            .borderRadius({ topLeft: 8, topRight: 8 })
-        }
-        if (item.duration > 0) {
-          Text(formatDuration(item.duration))
-            .fontSize(11)
-            .fontColor('#FFFFFF')
-            .backgroundColor('#88000000')
-            .borderRadius(6)
-            .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-            .margin(6)
-        }
-      }
-      .width('100%')
-
-      Column({ space: 4 }) {
-        if (item.title.length > 0) {
-          Text(item.title)
-            .fontSize(13)
-            .fontColor('#EEEEEE')
-            .maxLines(2)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-        }
-        Row({ space: 10 }) {
-          if (item.author.length > 0) {
-            Text(item.author.startsWith('@') ? item.author : `@${item.author}`)
-              .fontSize(12)
-              .fontColor('#999999')
-              .maxLines(1)
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-              .layoutWeight(1)
+          Column() {
+            Text('▶')
+              .fontSize(30)
+              .fontColor(COLOR_MUTED)
           }
+          .width('100%')
+          .aspectRatio(0.82)
+          .justifyContent(FlexAlign.Center)
+          .backgroundColor(COLOR_CARD)
+          .borderRadius(8)
+        }
+
+        // 封面底部渐变 + 播放数 / 时长
+        Column()
+          .width('100%')
+          .height(62)
+          .borderRadius({ bottomLeft: 8, bottomRight: 8 })
+          .linearGradient({
+            direction: GradientDirection.Bottom,
+            colors: [['#00000000', 0.0], ['#C2000000', 1.0]]
+          })
+          .align(Alignment.BottomStart)
+        Row() {
           if (item.playCount >= 0) {
             Text(`▶ ${formatCount(item.playCount)}`)
               .fontSize(12)
-              .fontColor('#999999')
+              .fontWeight(FontWeight.Medium)
+              .fontColor(COLOR_WHITE)
+          }
+          Blank()
+          if (item.duration > 0) {
+            Text(formatDuration(item.duration))
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(COLOR_WHITE)
           }
         }
         .width('100%')
+        .padding(10)
+        .align(Alignment.BottomStart)
+      }
+      .width('100%')
+
+      Column() {
+        Text(this.titleText(item))
+          .fontSize(14)
+          .lineHeight(20)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(COLOR_WHITE)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        if (item.title.length > 0 && item.author.length > 0) {
+          Text(item.author.startsWith('@') ? item.author : `@${item.author}`)
+            .fontSize(12)
+            .fontColor(COLOR_MUTED)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .margin({ top: 2 })
+        }
       }
       .alignItems(HorizontalAlign.Start)
       .width('100%')
-      .padding(8)
+      .padding({ left: 2, right: 2, top: 8, bottom: 3 })
     }
     .width('100%')
-    .backgroundColor('#1A1A1A')
-    .borderRadius(8)
     .onClick(() => {
       this.onSelect(index);
     })
@@ -91,17 +121,17 @@ export struct DiscoverPage {
       .columnsTemplate('1fr 1fr')
       .columnsGap(8)
       .rowsGap(8)
-      .padding(8)
+      .padding({ left: 16, right: 16, top: this.topInset + 8, bottom: 22 })
       .width('100%')
       .height('100%')
-      .backgroundColor('#000000')
+      .backgroundColor(COLOR_BG)
       .onReachEnd(() => {
         this.onLoadMore();
       })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#000000')
+    .backgroundColor(COLOR_BG)
     .onRefreshing(() => {
       this.onRefresh();
     })

@@ -1,6 +1,16 @@
 import { common } from '@kit.AbilityKit';
 import { ChannelBar } from '../components/ChannelBar';
 import { StateView } from '../components/StateView';
+import {
+  COLOR_BG,
+  COLOR_CYAN,
+  COLOR_FILL,
+  COLOR_HEART,
+  COLOR_MUTED,
+  COLOR_SCRIM,
+  COLOR_WHITE,
+  COLOR_WHITE_68
+} from '../components/Theme';
 import { MediaItem } from '../model/MediaItem';
 import { fetchPage } from '../plugin/PluginEngine';
 import { PageResult } from '../plugin/PluginMapping';
@@ -167,6 +177,25 @@ struct Index {
     this.tabsController.changeIndex(index);
   }
 
+  /** 顶部浮层高度估算，发现页内容据此留白避开浮层 */
+  private headerInset(): number {
+    const spec: PluginSpec | null = this.activeSpec;
+    if (spec === null || this.currentTab === 2) {
+      return 0;
+    }
+    let inset: number = 52;
+    if (spec.channels.length > 0) {
+      inset += 46;
+    }
+    if (spec.sorts.length > 0) {
+      inset += 42;
+    }
+    if (spec.categories.length > 0) {
+      inset += 42;
+    }
+    return inset + 6;
+  }
+
   private openSource(url: string): void {
     const context: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
     context.openLink(url, { appLinkingOnly: false }).catch(() => {
@@ -174,28 +203,36 @@ struct Index {
   }
 
   @Builder
-  headerBar() {
-    if (this.activeSpec !== null && this.currentTab !== 2) {
+  headerInner() {
+    if (this.activeSpec !== null) {
       Column() {
         Row() {
           Text(this.activeSpec.name)
             .fontSize(17)
             .fontWeight(FontWeight.Bold)
-            .fontColor('#FFFFFF')
+            .fontColor(COLOR_WHITE)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
             .layoutWeight(1)
           Text('↻')
-            .fontSize(20)
-            .fontColor('#FFFFFF')
-            .padding(6)
+            .fontSize(18)
+            .fontColor(COLOR_WHITE)
+            .width(36)
+            .height(36)
+            .textAlign(TextAlign.Center)
+            .backgroundColor(this.currentTab === 0 ? COLOR_SCRIM : COLOR_FILL)
+            .borderRadius(18)
+            .lineHeight(36)
             .onClick(() => {
               this.reload();
             })
         }
         .width('100%')
-        .padding({ left: 14, right: 8, top: 8 })
+        .padding({ left: 16, right: 10, top: 10 })
         ChannelBar({
           options: this.activeSpec.channels,
           selectedId: this.channelId,
+          variant: 'tab',
           onSelect: (option: PluginOption) => {
             if (option.id !== this.channelId) {
               this.channelId = option.id;
@@ -206,6 +243,7 @@ struct Index {
         ChannelBar({
           options: this.activeSpec.sorts,
           selectedId: this.sortId,
+          variant: 'chip',
           onSelect: (option: PluginOption) => {
             if (option.id !== this.sortId) {
               this.sortId = option.id;
@@ -216,6 +254,7 @@ struct Index {
         ChannelBar({
           options: this.activeSpec.categories,
           selectedId: this.categoryId,
+          variant: 'chip',
           onSelect: (option: PluginOption) => {
             if (option.id !== this.categoryId) {
               this.categoryId = option.id;
@@ -225,14 +264,65 @@ struct Index {
         })
       }
       .width('100%')
-      .backgroundColor('#000000')
+      .padding({ bottom: 6 })
     }
+  }
+
+  /** 顶部浮层：首页压在视频上用黑渐变，发现页用纯黑底 */
+  @Builder
+  headerBar() {
+    if (this.activeSpec !== null && this.currentTab !== 2) {
+      if (this.currentTab === 0) {
+        Column() {
+          this.headerInner()
+        }
+        .width('100%')
+        .linearGradient({
+          direction: GradientDirection.Bottom,
+          colors: [['#94000000', 0.0], ['#00000000', 1.0]]
+        })
+        .align(Alignment.TopStart)
+      } else {
+        Column() {
+          this.headerInner()
+        }
+        .width('100%')
+        .backgroundColor(COLOR_BG)
+        .align(Alignment.TopStart)
+      }
+    }
+  }
+
+  @Builder
+  loadingView() {
+    Column({ space: 16 }) {
+      Row({ space: 10 }) {
+        Box()
+          .width(13)
+          .height(13)
+          .borderRadius(7)
+          .backgroundColor(COLOR_CYAN)
+        Box()
+          .width(13)
+          .height(13)
+          .borderRadius(7)
+          .backgroundColor(COLOR_HEART)
+      }
+      Text('加载中…')
+        .fontSize(14)
+        .fontColor(COLOR_MUTED)
+    }
+    .width('100%')
+    .height('100%')
+    .justifyContent(FlexAlign.Center)
+    .backgroundColor(COLOR_BG)
   }
 
   @Builder
   feedContent() {
     if (this.activeSpec === null) {
       StateView({
+        symbol: '▦',
         title: '还没有数据源插件',
         message: 'ArkXtok 不内置数据源，先导入一个 JSON 插件才能刷视频',
         actionLabel: '去导入插件',
@@ -241,21 +331,10 @@ struct Index {
         }
       })
     } else if (this.loading && this.items.length === 0) {
-      Column({ space: 14 }) {
-        LoadingProgress()
-          .width(44)
-          .height(44)
-          .color('#FE2C55')
-        Text('加载中…')
-          .fontSize(14)
-          .fontColor('#AAAAAA')
-      }
-      .width('100%')
-      .height('100%')
-      .justifyContent(FlexAlign.Center)
-      .backgroundColor('#000000')
+      this.loadingView()
     } else if (this.errorText.length > 0 && this.items.length === 0) {
       StateView({
+        symbol: '☁',
         title: '加载失败',
         message: this.errorText,
         actionLabel: '重试',
@@ -265,6 +344,7 @@ struct Index {
       })
     } else if (this.items.length === 0) {
       StateView({
+        symbol: '◎',
         title: '暂无内容',
         message: '当前频道没有返回视频，换个频道或稍后再试',
         actionLabel: '刷新',
@@ -293,6 +373,7 @@ struct Index {
   discoverContent() {
     if (this.activeSpec === null) {
       StateView({
+        symbol: '▦',
         title: '还没有数据源插件',
         message: 'ArkXtok 不内置数据源，先导入一个 JSON 插件才能刷视频',
         actionLabel: '去导入插件',
@@ -301,21 +382,10 @@ struct Index {
         }
       })
     } else if (this.loading && this.items.length === 0) {
-      Column({ space: 14 }) {
-        LoadingProgress()
-          .width(44)
-          .height(44)
-          .color('#FE2C55')
-        Text('加载中…')
-          .fontSize(14)
-          .fontColor('#AAAAAA')
-      }
-      .width('100%')
-      .height('100%')
-      .justifyContent(FlexAlign.Center)
-      .backgroundColor('#000000')
+      this.loadingView()
     } else if (this.errorText.length > 0 && this.items.length === 0) {
       StateView({
+        symbol: '☁',
         title: '加载失败',
         message: this.errorText,
         actionLabel: '重试',
@@ -325,6 +395,7 @@ struct Index {
       })
     } else if (this.items.length === 0) {
       StateView({
+        symbol: '◎',
         title: '暂无内容',
         message: '当前频道没有返回视频，换个频道或稍后再试',
         actionLabel: '刷新',
@@ -335,6 +406,7 @@ struct Index {
     } else {
       DiscoverPage({
         items: this.items,
+        topInset: this.headerInset(),
         refreshing: $refreshing,
         onSelect: (index: number) => {
           this.currentIndex = index;
@@ -350,19 +422,38 @@ struct Index {
     }
   }
 
-  build() {
+  @Builder
+  tabLabel(label: string, index: number) {
     Column() {
-      this.headerBar()
+      Box()
+        .width('100%')
+        .height(1)
+        .backgroundColor('#1FFFFFFF')
+      Text(label)
+        .fontSize(16)
+        .fontWeight(this.currentTab === index ? FontWeight.Bold : FontWeight.Medium)
+        .fontColor(this.currentTab === index ? COLOR_WHITE : COLOR_WHITE_68)
+        .maxLines(1)
+        .layoutWeight(1)
+        .textAlign(TextAlign.Center)
+        .padding({ top: 14 })
+    }
+    .width('100%')
+    .height(54)
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.TopStart }) {
       Tabs({ barPosition: BarPosition.End, index: this.currentTab, controller: this.tabsController }) {
         TabContent() {
           this.feedContent()
         }
-        .tabBar('首页')
+        .tabBar(this.tabLabel('首页', 0))
 
         TabContent() {
           this.discoverContent()
         }
-        .tabBar('发现')
+        .tabBar(this.tabLabel('发现', 1))
 
         TabContent() {
           PluginsPage({
@@ -383,18 +474,21 @@ struct Index {
             }
           })
         }
-        .tabBar('插件')
+        .tabBar(this.tabLabel('插件', 2))
       }
       .width('100%')
-      .layoutWeight(1)
-      .backgroundColor('#000000')
-      .barBackgroundColor('#111111')
+      .height('100%')
+      .backgroundColor(COLOR_BG)
+      .barHeight(54)
+      .barBackgroundColor(COLOR_BG)
       .onChange((index: number) => {
         this.currentTab = index;
       })
+
+      this.headerBar()
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#000000')
+    .backgroundColor(COLOR_BG)
   }
 }

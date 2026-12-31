@@ -1,31 +1,75 @@
 import { PluginOption } from '../plugin/PluginSpec';
+import { COLOR_CARD, COLOR_MUTED, COLOR_WHITE } from './Theme';
 
-/** 插件声明的频道 / 排序 / 分类横向选择条；选项为空时不渲染 */
+/**
+ * 插件声明的频道 / 排序 / 分类横向选择条；选项为空时不渲染。
+ * variant='tab'：文字页签 + 选中下划线（频道用）；
+ * variant='chip'：胶囊筛选片，选中白底黑字（排序 / 分类用）。
+ */
 @Component
 export struct ChannelBar {
   @Prop options: PluginOption[] = [];
   @Prop selectedId: string = '';
+  @Prop variant: string = 'chip';
   onSelect: (option: PluginOption) => void = (_option: PluginOption) => {
   };
+
+  @Builder
+  tabItem(option: PluginOption) {
+    Column() {
+      Text(option.label)
+        .fontSize(16)
+        .fontColor(option.id === this.selectedId ? COLOR_WHITE : COLOR_MUTED)
+        .fontWeight(option.id === this.selectedId ? FontWeight.Bold : FontWeight.Normal)
+        .maxLines(1)
+      Box()
+        .width(option.id === this.selectedId ? 24 : 0)
+        .height(3)
+        .borderRadius(2)
+        .backgroundColor(COLOR_WHITE)
+        .margin({ top: 6 })
+    }
+    .height(46)
+    .padding({ left: 11, right: 11 })
+    .justifyContent(FlexAlign.Center)
+    .onClick(() => {
+      this.onSelect(option);
+    })
+  }
+
+  @Builder
+  chipItem(option: PluginOption) {
+    Text(option.label)
+      .fontSize(14)
+      .fontWeight(FontWeight.Medium)
+      .fontColor(option.id === this.selectedId ? '#000000' : COLOR_MUTED)
+      .backgroundColor(option.id === this.selectedId ? COLOR_WHITE : COLOR_CARD)
+      .borderRadius(8)
+      .padding({ left: 14, right: 14, top: 7, bottom: 7 })
+      .maxLines(1)
+      .onClick(() => {
+        this.onSelect(option);
+      })
+  }
 
   build() {
     if (this.options.length > 0) {
       Scroll() {
-        Row({ space: 8 }) {
+        Row({ space: this.variant === 'tab' ? 0 : 8 }) {
           ForEach(this.options, (option: PluginOption) => {
-            Text(option.label)
-              .fontSize(14)
-              .fontColor(option.id === this.selectedId ? '#FFFFFF' : '#CCCCCC')
-              .fontWeight(option.id === this.selectedId ? FontWeight.Bold : FontWeight.Normal)
-              .backgroundColor(option.id === this.selectedId ? '#FE2C55' : '#333333')
-              .borderRadius(14)
-              .padding({ left: 14, right: 14, top: 6, bottom: 6 })
-              .onClick(() => {
-                this.onSelect(option);
-              })
+            if (this.variant === 'tab') {
+              this.tabItem(option)
+            } else {
+              this.chipItem(option)
+            }
           }, (option: PluginOption) => option.id)
         }
-        .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+        .padding({
+          left: this.variant === 'tab' ? 5 : 16,
+          right: 16,
+          top: this.variant === 'tab' ? 0 : 6,
+          bottom: this.variant === 'tab' ? 0 : 6
+        })
       }
       .scrollable(ScrollDirection.Horizontal)
       .scrollBar(BarState.Off)
