@@ -1,6 +1,6 @@
 # ArkXtok
 
-HarmonyOS 上的通用短视频播放器，ArkTS / ArkUI 原生实现。Android 版 Xtok 见 [twAndroid](https://github.com/fhyxz001/twAndroid)。
+HarmonyOS 上的通用短视频播放器，ArkTS / ArkUI 原生实现。Android 版见 [Xtok](https://github.com/fhyxz001/Xtok)。
 
 > 状态：开发中。第一版（v0.1）只做最简可用版本，不追求复刻 Android 版的全部功能。
 
