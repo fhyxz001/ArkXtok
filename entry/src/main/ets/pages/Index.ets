@@ -297,12 +297,14 @@ struct Index {
   loadingView() {
     Column({ space: 16 }) {
       Row({ space: 10 }) {
-        Box()
+        Column() {
+      }
           .width(13)
           .height(13)
           .borderRadius(7)
           .backgroundColor(COLOR_CYAN)
-        Box()
+        Column() {
+      }
           .width(13)
           .height(13)
           .borderRadius(7)
@@ -425,7 +427,8 @@ struct Index {
   @Builder
   tabLabel(label: string, index: number) {
     Column() {
-      Box()
+      Column() {
+      }
         .width('100%')
         .height(1)
         .backgroundColor('#1FFFFFFF')

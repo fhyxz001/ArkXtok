@@ -22,7 +22,8 @@ export struct ChannelBar {
         .fontColor(option.id === this.selectedId ? COLOR_WHITE : COLOR_MUTED)
         .fontWeight(option.id === this.selectedId ? FontWeight.Bold : FontWeight.Normal)
         .maxLines(1)
-      Box()
+      Column() {
+    }
         .width(option.id === this.selectedId ? 24 : 0)
         .height(3)
         .borderRadius(2)
