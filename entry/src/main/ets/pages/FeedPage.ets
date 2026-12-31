@@ -22,8 +22,7 @@ export struct FeedPage {
   @State private videoDuration: number = 0;
   private controller: VideoController = new VideoController();
 
-  @Watch('currentIndex')
-  onIndexChanged(): void {
+  private onIndexChanged(): void {
     this.playing = true;
     this.progressPercent = 0;
     this.currentTime = 0;
@@ -181,6 +180,7 @@ export struct FeedPage {
       .backgroundColor('#000000')
       .onChange((index: number) => {
         this.currentIndex = index;
+        this.onIndexChanged();
         if (index >= this.items.length - 3) {
           this.onLoadMore();
         }

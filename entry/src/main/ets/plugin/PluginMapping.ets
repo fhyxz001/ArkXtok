@@ -160,13 +160,12 @@ export function parsePage(plugin: PluginSpec, bodyText: string, page: number): P
 
 /** 拼装请求 URL：替换占位符并做 URL 编码，参数照常发送（哪怕为空） */
 export function buildRequestUrl(plugin: PluginSpec, query: PageQuery): string {
-  const values: Record<string, string> = {
-    page: `${query.page}`,
-    perPage: `${plugin.pagination.perPage}`,
-    channel: query.channel,
-    sort: query.sort,
-    category: query.category
-  };
+  const values: Record<string, string> = {};
+  values['page'] = `${query.page}`;
+  values['perPage'] = `${plugin.pagination.perPage}`;
+  values['channel'] = query.channel;
+  values['sort'] = query.sort;
+  values['category'] = query.category;
   const keys: string[] = Object.keys(plugin.request.query);
   const pairs: string[] = [];
   for (let i = 0; i < keys.length; i++) {

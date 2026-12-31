@@ -130,7 +130,8 @@ export struct PluginsPage {
     this.busy = true;
     this.errorText = '';
     try {
-      const headers: Record<string, string> = { 'Accept': 'application/json' };
+      const headers: Record<string, string> = {};
+      headers['Accept'] = 'application/json';
       const raw: string = await fetchText(url, headers);
       if (raw.length > MAX_PLUGIN_BYTES) {
         this.errorText = '插件文件过大';

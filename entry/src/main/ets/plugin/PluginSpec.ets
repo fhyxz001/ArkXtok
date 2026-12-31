@@ -64,7 +64,7 @@ export interface ParseResult {
 
 type JsonRecord = Record<string, Object>;
 
-function isRecord(value: Object | undefined): value is JsonRecord {
+function isRecord(value: Object | undefined): boolean {
   return value !== undefined && value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
@@ -107,9 +107,10 @@ function asStringRecord(value: Object | undefined): Record<string, string> | nul
   if (!isRecord(value)) {
     return null;
   }
-  const keys: string[] = Object.keys(value);
+  const rec: JsonRecord = value as JsonRecord;
+  const keys: string[] = Object.keys(rec);
   for (let i = 0; i < keys.length; i++) {
-    const v: Object | undefined = value[keys[i]];
+    const v: Object | undefined = rec[keys[i]];
     if (typeof v !== 'string') {
       return null;
     }
@@ -131,9 +132,10 @@ function parseOptions(value: Object | undefined, field: string): PluginOption[] 
     if (!isRecord(item)) {
       return `${field}[${i}] 必须是对象`;
     }
-    const id: string = asString(item['id']);
-    const label: string = asString(item['label']);
-    const optValue: Object | undefined = item['value'];
+    const rec: JsonRecord = item as JsonRecord;
+    const id: string = asString(rec['id']);
+    const label: string = asString(rec['label']);
+    const optValue: Object | undefined = rec['value'];
     if (id.length === 0 || label.length === 0) {
       return `${field}[${i}] 缺少 id 或 label`;
     }
@@ -154,15 +156,16 @@ function fail(error: string): ParseResult {
  * 未知字段忽略，保证向前兼容。
  */
 export function parsePlugin(jsonText: string): ParseResult {
-  let root: Object;
+  let rootRaw: Object;
   try {
-    root = JSON.parse(jsonText) as Object;
+    rootRaw = JSON.parse(jsonText) as Object;
   } catch (e) {
     return fail('不是合法的 JSON 文本');
   }
-  if (!isRecord(root)) {
+  if (!isRecord(rootRaw)) {
     return fail('插件根节点必须是 JSON 对象');
   }
+  const root: JsonRecord = rootRaw as JsonRecord;
 
   const schemaVersion: number = asNumber(root['schemaVersion']);
   if (schemaVersion !== 1) {
@@ -189,19 +192,20 @@ export function parsePlugin(jsonText: string): ParseResult {
   if (!isRecord(reqRaw)) {
     return fail('request 必填且必须是对象');
   }
-  const method: string = asString(reqRaw['method']) || 'GET';
+  const req: JsonRecord = reqRaw as JsonRecord;
+  const method: string = asString(req['method']) || 'GET';
   if (method.toUpperCase() !== 'GET') {
     return fail('request.method 当前只支持 GET');
   }
-  const url: string = asString(reqRaw['url']);
+  const url: string = asString(req['url']);
   if (!url.startsWith('https://') && !url.startsWith('http://')) {
     return fail('request.url 必填，且必须是 http(s) 地址');
   }
-  const query: Record<string, string> | null = asStringRecord(reqRaw['query']);
+  const query: Record<string, string> | null = asStringRecord(req['query']);
   if (query === null) {
     return fail('request.query 的值必须全部是字符串');
   }
-  const headers: Record<string, string> | null = asStringRecord(reqRaw['headers']);
+  const headers: Record<string, string> | null = asStringRecord(req['headers']);
   if (headers === null) {
     return fail('request.headers 的值必须全部是字符串');
   }
@@ -238,37 +242,39 @@ export function parsePlugin(jsonText: string): ParseResult {
     if (!isRecord(pagRaw)) {
       return fail('pagination 必须是对象');
     }
-    const pageStart: number = asNumber(pagRaw['pageStart']);
+    const pag: JsonRecord = pagRaw as JsonRecord;
+    const pageStart: number = asNumber(pag['pageStart']);
     if (!isNaN(pageStart)) {
       if (pageStart < 0 || Math.floor(pageStart) !== pageStart) {
         return fail('pagination.pageStart 必须是非负整数');
       }
       pagination.pageStart = pageStart;
     }
-    const perPage: number = asNumber(pagRaw['perPage']);
+    const perPage: number = asNumber(pag['perPage']);
     if (!isNaN(perPage)) {
       if (perPage < 1 || perPage > 200 || Math.floor(perPage) !== perPage) {
         return fail('pagination.perPage 必须是 1-200 的整数');
       }
       pagination.perPage = perPage;
     }
-    const itemsPath: string = asString(pagRaw['itemsPath']);
+    const itemsPath: string = asString(pag['itemsPath']);
     if (itemsPath.length > 0) {
       pagination.itemsPath = itemsPath;
     }
-    pagination.currentPagePath = asString(pagRaw['currentPagePath']);
-    pagination.totalPagesPath = asString(pagRaw['totalPagesPath']);
+    pagination.currentPagePath = asString(pag['currentPagePath']);
+    pagination.totalPagesPath = asString(pag['totalPagesPath']);
   }
 
   const mapRaw: Object | undefined = root['mapping'];
   if (!isRecord(mapRaw)) {
     return fail('mapping 必填且必须是对象');
   }
+  const map: JsonRecord = mapRaw as JsonRecord;
   const fields: string[] = ['id', 'videoUrl', 'thumbnail', 'title', 'duration', 'playCount',
     'favoriteCount', 'commentCount', 'author', 'sourceUrl', 'publishedAt'];
   const lists: Record<string, string[]> = {};
   for (let i = 0; i < fields.length; i++) {
-    const list: string[] | null = asPathList(mapRaw[fields[i]]);
+    const list: string[] | null = asPathList(map[fields[i]]);
     if (list === null) {
       return fail(`mapping.${fields[i]} 必须是字符串或字符串数组`);
     }
@@ -277,7 +283,7 @@ export function parsePlugin(jsonText: string): ParseResult {
   if (lists['videoUrl'].length === 0) {
     return fail('mapping.videoUrl 必填');
   }
-  const durationUnit: string = asString(mapRaw['durationUnit']) || 'auto';
+  const durationUnit: string = asString(map['durationUnit']) || 'auto';
   if (durationUnit !== 'auto' && durationUnit !== 's' && durationUnit !== 'ms') {
     return fail('mapping.durationUnit 只能是 auto / s / ms');
   }
