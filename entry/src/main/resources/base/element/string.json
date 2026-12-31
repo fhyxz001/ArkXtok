@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "ArkXtok"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "通用短视频播放器，数据源由用户导入的 JSON 插件决定"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "ArkXtok"
+    }
+  ]
+}

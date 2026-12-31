@@ -88,7 +88,7 @@ Android 版已有、但第一版砍掉的功能，先列在这里防止范围膨
 - **语言 / UI**：ArkTS + ArkUI（Stage 模型），DevEco Studio 工程
 - **目标系统**：HarmonyOS NEXT（API 12+），手机形态优先，不做平板 / 折叠屏适配
 - **网络**：`@kit.NetworkKit` 的 `http` 模块；文件选择用系统 picker
-- **播放**：`@kit.MediaKit` 的 AVPlayer + XComponent 渲染；全局只维护一个播放器实例，切换视频时换源
+- **播放**：ArkUI `Video` 组件（底层 AVPlayer）；只有当前页挂载播放器，滑走即卸载
 - **图片**：ArkUI `Image` 组件直接加载封面 URL
 - **零第三方依赖**：只用系统 Kit，不引入 ohpm 包
 - **bundleName**：`io.github.fhyxz001.arkxtok`
@@ -99,8 +99,8 @@ Android 版已有、但第一版砍掉的功能，先列在这里防止范围膨
 entry/src/main/ets/
 ├── entryability/     # EntryAbility
 ├── pages/            # Index（三 Tab 容器）、FeedPage、DiscoverPage、PluginsPage
-├── components/       # VideoCard、InfoOverlay、ChannelBar、StateView（加载/失败/空/无插件）
-├── plugin/           # PluginSpec（类型与校验）、PluginEngine（请求与映射）、PluginStore（导入/存储/启停）
+├── components/       # ChannelBar、StateView（加载/失败/空/无插件）
+├── plugin/           # PluginSpec（校验）、PluginMapping（映射）、PluginEngine（请求）、PluginStore（导入/存储/启停）
 └── model/            # MediaItem（插件映射后的统一模型）
 ```
 

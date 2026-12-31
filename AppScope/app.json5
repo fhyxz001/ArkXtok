@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "io.github.fhyxz001.arkxtok",
+    "icon": "$media:layered_image",
+    "label": "$string:app_name",
+    "vendor": "fhyxz001",
+    "versionCode": 10000,
+    "versionName": "0.1.0"
+  }
+}
