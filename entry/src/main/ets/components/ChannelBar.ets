@@ -1,5 +1,5 @@
 import { PluginOption } from '../plugin/PluginSpec';
-import { COLOR_CARD, COLOR_MUTED, COLOR_WHITE } from './Theme';
+import { COLOR_FILL, COLOR_WHITE_82, COLOR_WHITE } from './Theme';
 
 /**
  * 插件声明的频道 / 排序 / 分类横向选择条；选项为空时不渲染。
@@ -18,13 +18,12 @@ export struct ChannelBar {
   tabItem(option: PluginOption) {
     Column() {
       Text(option.label)
-        .fontSize(16)
-        .fontColor(option.id === this.selectedId ? COLOR_WHITE : COLOR_MUTED)
+        .fontSize(option.id === this.selectedId ? 18 : 16)
+        .fontColor(option.id === this.selectedId ? COLOR_WHITE : COLOR_WHITE_82)
         .fontWeight(option.id === this.selectedId ? FontWeight.Bold : FontWeight.Normal)
         .maxLines(1)
-      Column() {
-    }
-        .width(option.id === this.selectedId ? 24 : 0)
+      Column()
+        .width(option.id === this.selectedId ? 20 : 0)
         .height(3)
         .borderRadius(2)
         .backgroundColor(COLOR_WHITE)
@@ -33,6 +32,7 @@ export struct ChannelBar {
     .height(46)
     .padding({ left: 11, right: 11 })
     .justifyContent(FlexAlign.Center)
+    .focusable(true)
     .onClick(() => {
       this.onSelect(option);
     })
@@ -43,11 +43,12 @@ export struct ChannelBar {
     Text(option.label)
       .fontSize(14)
       .fontWeight(FontWeight.Medium)
-      .fontColor(option.id === this.selectedId ? '#000000' : COLOR_MUTED)
-      .backgroundColor(option.id === this.selectedId ? COLOR_WHITE : COLOR_CARD)
-      .borderRadius(8)
-      .padding({ left: 14, right: 14, top: 7, bottom: 7 })
+      .fontColor(option.id === this.selectedId ? '#000000' : COLOR_WHITE_82)
+      .backgroundColor(option.id === this.selectedId ? COLOR_WHITE : COLOR_FILL)
+      .borderRadius(18)
+      .padding({ left: 16, right: 16, top: 10, bottom: 10 })
       .maxLines(1)
+      .focusable(true)
       .onClick(() => {
         this.onSelect(option);
       })
@@ -67,11 +68,12 @@ export struct ChannelBar {
         }
         .padding({
           left: this.variant === 'tab' ? 5 : 16,
-          right: 16,
+          right: this.variant === 'tab' ? 5 : 16,
           top: this.variant === 'tab' ? 0 : 6,
           bottom: this.variant === 'tab' ? 0 : 6
         })
       }
+      .align(Alignment.Center)
       .scrollable(ScrollDirection.Horizontal)
       .scrollBar(BarState.Off)
       .width('100%')

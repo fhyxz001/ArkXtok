@@ -1,9 +1,9 @@
 import { COLOR_BG, COLOR_HEART, COLOR_MUTED, COLOR_WHITE } from './Theme';
 
-/** 加载中 / 失败 / 空 / 无插件等状态页：圆形浅底符号 + 标题 + 说明 + 主按钮 */
+/** 首页与发现共用的引导、空列表及重试入口。 */
 @Component
 export struct StateView {
-  @Prop symbol: string = '◎';
+  @Prop symbol: Resource = $r('app.media.ic_stack');
   @Prop title: string = '';
   @Prop message: string = '';
   @Prop actionLabel: string = '';
@@ -12,18 +12,12 @@ export struct StateView {
 
   build() {
     Column() {
-      Text(this.symbol)
-        .fontSize(32)
-        .fontColor(COLOR_MUTED)
-        .width(76)
-        .height(76)
-        .textAlign(TextAlign.Center)
-        .backgroundColor('#17FFFFFF')
-        .borderRadius(38)
-        .lineHeight(76)
+      Image(this.symbol)
+        .width(96).height(96)
+        .objectFit(ImageFit.Contain)
       Text(this.title)
-        .fontSize(16)
-        .fontWeight(FontWeight.Medium)
+        .fontSize(20)
+        .fontWeight(FontWeight.Bold)
         .fontColor(COLOR_WHITE)
         .textAlign(TextAlign.Center)
         .margin({ top: 18 })
@@ -34,17 +28,18 @@ export struct StateView {
           .fontColor(COLOR_MUTED)
           .textAlign(TextAlign.Center)
           .padding({ left: 40, right: 40 })
-          .margin({ top: 6 })
+          .constraintSize({ maxWidth: 380 })
+          .margin({ top: 10 })
       }
       if (this.actionLabel.length > 0) {
-        Button(this.actionLabel)
-          .fontSize(14)
-          .fontWeight(FontWeight.Medium)
+        Button(this.actionLabel, { type: ButtonType.Normal })
+          .fontSize(16)
+          .fontWeight(FontWeight.Bold)
           .backgroundColor(COLOR_HEART)
-          .fontColor('#000000')
-          .borderRadius(20)
-          .padding({ left: 26, right: 26, top: 10, bottom: 10 })
-          .margin({ top: 16 })
+          .fontColor(COLOR_WHITE)
+          .borderRadius(9)
+          .width(172).height(46)
+          .margin({ top: 24 })
           .onClick(() => {
             this.onAction();
           })

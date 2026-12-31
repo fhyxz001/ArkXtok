@@ -165,16 +165,63 @@ export struct PluginsPage {
   }
 
   @Builder
+  importChoice(icon: Resource, label: string, mode: string) {
+    Button({ type: ButtonType.Normal }) {
+      Column({ space: 8 }) {
+        Image(icon).width(25).height(25)
+        Text(label)
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(COLOR_WHITE)
+      }
+    }
+    .height(86)
+    .layoutWeight(1)
+    .borderRadius(12)
+    .backgroundColor(this.importMode === mode ? '#401B27' : COLOR_CARD)
+    .border({ width: 1, color: this.importMode === mode ? COLOR_HEART : COLOR_BORDER })
+    .enabled(!this.busy)
+    .accessibilityText(label)
+    .onClick(() => {
+      this.errorText = '';
+      if (mode === 'file') {
+        this.importMode = '';
+        this.importFromFile();
+      } else {
+        this.importMode = this.importMode === mode ? '' : mode;
+      }
+    })
+  }
+
+  private askRemove(installed: InstalledPlugin): void {
+    this.getUIContext().showAlertDialog({
+      title: '删除插件？',
+      message: `将从本机移除「${installed.spec.name}」。如需再次使用，请重新导入。`,
+      primaryButton: {
+        value: '取消',
+        action: () => {}
+      },
+      secondaryButton: {
+        value: '删除',
+        fontColor: COLOR_HEART,
+        action: () => {
+          this.onRemove(installed.spec.id);
+        }
+      }
+    });
+  }
+
+  @Builder
   previewPanel() {
     if (this.pendingSpec !== null) {
       Column({ space: 8 }) {
-        Text('导入预览')
-          .fontSize(14)
+        Text('确认插件信息')
+          .fontSize(13)
           .fontWeight(FontWeight.Medium)
           .fontColor(COLOR_MUTED)
         Text(`${this.pendingSpec.name}  v${this.pendingSpec.version}`)
-          .fontSize(16)
-          .fontWeight(FontWeight.Medium)
+          .fontSize(20)
+          .fontWeight(FontWeight.Bold)
           .fontColor(COLOR_WHITE)
         if (this.pendingSpec.author.length > 0) {
           Text(`作者：${this.pendingSpec.author}`)
@@ -186,13 +233,17 @@ export struct PluginsPage {
             .fontSize(13)
             .fontColor(COLOR_MUTED)
         }
-        Text(`请求域名：${pluginHost(this.pendingSpec.request.url)}`)
-          .fontSize(13)
+        Text(`请求域名  ${pluginHost(this.pendingSpec.request.url)}`)
+          .fontSize(14)
           .fontColor(COLOR_CYAN)
+          .width('100%')
+          .padding(12)
+          .backgroundColor('#102D2E')
+          .borderRadius(8)
         if (!pluginIsHttps(this.pendingSpec)) {
-          Text('⚠ 该插件使用 http 明文请求，确认来源可信再启用')
+          Text('此插件使用 HTTP 明文请求，请确认来源可信后再启用。')
             .fontSize(13)
-            .fontColor(COLOR_HEART)
+            .fontColor('#FF899E')
         }
         if (this.pendingSpec.channels.length > 0) {
           Text(`频道：${this.pendingSpec.channels.map((c: PluginOption) => c.label).join(' / ')}`)
@@ -200,29 +251,29 @@ export struct PluginsPage {
             .fontColor(COLOR_MUTED)
         }
         if (this.existingVersion(this.pendingSpec.id).length > 0) {
-          Text(`已装有同 id 插件（v${this.existingVersion(this.pendingSpec.id)}），导入将覆盖更新`)
+          Text(`将覆盖已安装的版本 v${this.existingVersion(this.pendingSpec.id)}`)
             .fontSize(13)
-            .fontColor(COLOR_CYAN)
+            .fontColor('#FFD296')
         }
         Row({ space: 12 }) {
-          Button('确认导入并启用')
+          Button('导入并启用', { type: ButtonType.Normal })
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .backgroundColor(COLOR_HEART)
-            .fontColor('#000000')
-            .borderRadius(20)
-            .padding({ top: 10, bottom: 10 })
-            .layoutWeight(1)
+            .fontColor(COLOR_WHITE)
+            .borderRadius(8)
+            .height(44)
+            .layoutWeight(2)
             .onClick(() => {
               this.confirmImport();
             })
-          Button('取消')
+          Button('取消', { type: ButtonType.Normal })
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .backgroundColor(COLOR_FILL)
             .fontColor(COLOR_WHITE)
-            .borderRadius(20)
-            .padding({ top: 10, bottom: 10 })
+            .borderRadius(8)
+            .height(44)
             .layoutWeight(1)
             .onClick(() => {
               this.pendingSpec = null;
@@ -242,18 +293,29 @@ export struct PluginsPage {
   @Builder
   pluginCard(installed: InstalledPlugin) {
     Column({ space: 6 }) {
-      Row() {
+      Row({ space: 10 }) {
+        Text(installed.spec.name.substring(0, 1).toUpperCase())
+          .width(38)
+          .height(38)
+          .borderRadius(19)
+          .backgroundColor(installed.spec.id === this.activeId ? '#163638' : COLOR_FILL)
+          .fontColor(installed.spec.id === this.activeId ? COLOR_CYAN : COLOR_WHITE)
+          .fontWeight(FontWeight.Bold)
+          .fontSize(18)
+          .textAlign(TextAlign.Center)
         Text(installed.spec.name)
           .fontSize(16)
           .fontWeight(FontWeight.Medium)
           .fontColor(COLOR_WHITE)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
           .layoutWeight(1)
         if (installed.spec.id === this.activeId) {
-          Text('已启用')
-            .fontSize(11)
+          Text('使用中')
+            .fontSize(12)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#000000')
-            .backgroundColor(COLOR_HEART)
+            .fontColor(COLOR_CYAN)
+            .backgroundColor('#163638')
             .borderRadius(6)
             .padding({ left: 8, right: 8, top: 3, bottom: 3 })
         }
@@ -270,30 +332,31 @@ export struct PluginsPage {
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
-      Row({ space: 12 }) {
+      Row({ space: 8 }) {
+        Blank()
+        Button('删除', { type: ButtonType.Normal })
+          .fontSize(14)
+          .backgroundColor(COLOR_CARD)
+          .fontColor(COLOR_MUTED)
+          .height(42)
+          .accessibilityText(`删除${installed.spec.name}`)
+          .onClick(() => {
+            this.askRemove(installed);
+          })
         if (installed.spec.id !== this.activeId) {
-          Button('启用')
+          Button('切换使用', { type: ButtonType.Normal })
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
             .backgroundColor(COLOR_HEART)
-            .fontColor('#000000')
-            .borderRadius(18)
-            .padding({ left: 22, right: 22, top: 8, bottom: 8 })
+            .fontColor(COLOR_WHITE)
+            .borderRadius(8)
+            .height(42)
             .onClick(() => {
               this.onActivate(installed.spec.id);
             })
         }
-        Button('删除')
-          .fontSize(14)
-          .fontWeight(FontWeight.Medium)
-          .backgroundColor(COLOR_FILL)
-          .fontColor(COLOR_HEART)
-          .borderRadius(18)
-          .padding({ left: 22, right: 22, top: 8, bottom: 8 })
-          .onClick(() => {
-            this.onRemove(installed.spec.id);
-          })
       }
+      .width('100%')
     }
     .alignItems(HorizontalAlign.Start)
     .width('100%')
@@ -305,62 +368,30 @@ export struct PluginsPage {
   build() {
     Scroll() {
       Column({ space: 14 }) {
-        Text('数据源插件')
-          .fontSize(22)
+        Text('我的插件')
+          .fontSize(26)
           .fontWeight(FontWeight.Bold)
           .fontColor(COLOR_WHITE)
           .width('100%')
           .margin({ top: 8 })
-        Text('ArkXtok 不内置数据源。导入一个 JSON 插件后，首页和发现页会按插件声明的频道刷视频。')
+        Text('导入可信的 JSON 插件，为首页和发现提供视频。')
           .fontSize(14)
           .lineHeight(21)
           .fontColor(COLOR_MUTED)
           .width('100%')
 
-        this.previewPanel()
-
-        Row({ space: 6 }) {
-          Button('文件导入')
-            .fontSize(14)
-            .fontWeight(FontWeight.Medium)
-            .backgroundColor(COLOR_HEART)
-            .fontColor('#000000')
-            .borderRadius(10)
-            .padding({ top: 11, bottom: 11 })
-            .layoutWeight(1)
-            .enabled(!this.busy)
-            .onClick(() => {
-              this.importFromFile();
-            })
-          Button('URL 导入')
-            .fontSize(14)
-            .fontWeight(FontWeight.Medium)
-            .backgroundColor(this.importMode === 'url' ? COLOR_WHITE : COLOR_FILL)
-            .fontColor(this.importMode === 'url' ? '#000000' : COLOR_MUTED)
-            .borderRadius(10)
-            .padding({ top: 11, bottom: 11 })
-            .layoutWeight(1)
-            .onClick(() => {
-              this.importMode = this.importMode === 'url' ? '' : 'url';
-            })
-          Button('粘贴导入')
-            .fontSize(14)
-            .fontWeight(FontWeight.Medium)
-            .backgroundColor(this.importMode === 'paste' ? COLOR_WHITE : COLOR_FILL)
-            .fontColor(this.importMode === 'paste' ? '#000000' : COLOR_MUTED)
-            .borderRadius(10)
-            .padding({ top: 11, bottom: 11 })
-            .layoutWeight(1)
-            .onClick(() => {
-              this.importMode = this.importMode === 'paste' ? '' : 'paste';
-            })
+        if (this.pendingSpec !== null) {
+          this.previewPanel()
+        } else {
+          Row({ space: 10 }) {
+            this.importChoice($r('app.media.ic_import_file'), '本地文件', 'file')
+            this.importChoice($r('app.media.ic_import_link'), '链接导入', 'url')
+            this.importChoice($r('app.media.ic_import_paste'), '粘贴文本', 'paste')
+          }
+          .width('100%')
         }
-        .width('100%')
-        .padding(6)
-        .backgroundColor(COLOR_CARD)
-        .borderRadius(14)
 
-        if (this.importMode === 'url') {
+        if (this.pendingSpec === null && this.importMode === 'url') {
           Column({ space: 10 }) {
             TextInput({ placeholder: '粘贴插件 JSON 直链', text: this.urlInput })
               .fontSize(14)
@@ -373,13 +404,13 @@ export struct PluginsPage {
               .onChange((value: string) => {
                 this.urlInput = value;
               })
-            Button(this.busy ? '下载中…' : '下载并预览')
+            Button(this.busy ? '下载中…' : '下载并预览', { type: ButtonType.Normal })
               .fontSize(14)
               .fontWeight(FontWeight.Medium)
               .backgroundColor(COLOR_HEART)
-              .fontColor('#000000')
-              .borderRadius(20)
-              .padding({ top: 11, bottom: 11 })
+              .fontColor(COLOR_WHITE)
+              .borderRadius(8)
+              .height(44)
               .width('100%')
               .enabled(!this.busy)
               .onClick(() => {
@@ -389,7 +420,7 @@ export struct PluginsPage {
           .width('100%')
         }
 
-        if (this.importMode === 'paste') {
+        if (this.pendingSpec === null && this.importMode === 'paste') {
           Column({ space: 10 }) {
             TextArea({ placeholder: '粘贴插件 JSON 全文', text: this.pasteInput })
               .fontSize(13)
@@ -403,13 +434,13 @@ export struct PluginsPage {
               .onChange((value: string) => {
                 this.pasteInput = value;
               })
-            Button('校验并预览')
+            Button('校验并预览', { type: ButtonType.Normal })
               .fontSize(14)
               .fontWeight(FontWeight.Medium)
               .backgroundColor(COLOR_HEART)
-              .fontColor('#000000')
-              .borderRadius(20)
-              .padding({ top: 11, bottom: 11 })
+              .fontColor(COLOR_WHITE)
+              .borderRadius(8)
+              .height(44)
               .width('100%')
               .onClick(() => {
                 this.beginPreview(this.pasteInput, 'paste', '');
@@ -429,34 +460,27 @@ export struct PluginsPage {
             .borderRadius(10)
         }
 
-        if (this.plugins.length === 0) {
-          Column({ space: 14 }) {
-            Text('▦')
-              .fontSize(30)
-              .fontColor(COLOR_MUTED)
-              .width(76)
-              .height(76)
-              .textAlign(TextAlign.Center)
-              .backgroundColor('#17FFFFFF')
-              .borderRadius(38)
-              .lineHeight(76)
-            Text('还没有安装任何插件')
+        if (this.pendingSpec === null) {
+          Text(`已安装  ${this.plugins.length}`)
+            .fontSize(17)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(COLOR_WHITE)
+            .width('100%')
+            .margin({ top: 14 })
+          if (this.plugins.length === 0) {
+            Text('暂无插件，选择上方任一方式导入')
               .fontSize(14)
               .fontColor(COLOR_MUTED)
+              .textAlign(TextAlign.Center)
+              .padding({ top: 46, bottom: 46 })
+              .width('100%')
+              .backgroundColor(COLOR_CARD)
+              .borderRadius(12)
+          } else {
+            ForEach(this.plugins, (installed: InstalledPlugin) => {
+              this.pluginCard(installed)
+            }, (installed: InstalledPlugin) => installed.spec.id)
           }
-          .width('100%')
-          .alignItems(HorizontalAlign.Center)
-          .padding({ top: 36, bottom: 36 })
-        } else {
-          Text('已安装')
-            .fontSize(14)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_MUTED)
-            .width('100%')
-            .margin({ top: 6 })
-          ForEach(this.plugins, (installed: InstalledPlugin) => {
-            this.pluginCard(installed)
-          }, (installed: InstalledPlugin) => installed.spec.id)
         }
       }
       .width('100%')
@@ -464,6 +488,7 @@ export struct PluginsPage {
     }
     .width('100%')
     .height('100%')
+    .align(Alignment.TopStart)
     .backgroundColor(COLOR_BG)
     .scrollBar(BarState.Off)
   }

@@ -1,5 +1,5 @@
 import { formatCount, formatDuration, MediaItem } from '../model/MediaItem';
-import { COLOR_BG, COLOR_CARD, COLOR_MUTED, COLOR_WHITE } from '../components/Theme';
+import { COLOR_CYAN, COLOR_CARD, COLOR_MUTED, COLOR_WHITE } from '../components/Theme';
 
 /**
  * 发现：双列瀑布流封面墙，点击跳首页对应位置播放。
@@ -8,7 +8,7 @@ import { COLOR_BG, COLOR_CARD, COLOR_MUTED, COLOR_WHITE } from '../components/Th
 @Component
 export struct DiscoverPage {
   @Prop items: MediaItem[] = [];
-  @Prop topInset: number = 0;
+  @Prop selectedIndex: number = -1;
   @Link refreshing: boolean;
   onSelect: (index: number) => void = (_index: number) => {
   };
@@ -34,23 +34,27 @@ export struct DiscoverPage {
         if (item.thumbnail.length > 0) {
           Image(item.thumbnail)
             .width('100%')
-            .aspectRatio(0.82)
+            .aspectRatio(0.75)
             .objectFit(ImageFit.Cover)
             .borderRadius(8)
             .backgroundColor(COLOR_CARD)
         } else {
           Column() {
-            Text('▶')
-              .fontSize(30)
-              .fontColor(COLOR_MUTED)
+            Image($r('app.media.ic_play')).width(30).height(30).opacity(0.55)
           }
           .width('100%')
-          .aspectRatio(0.82)
+          .aspectRatio(0.75)
           .justifyContent(FlexAlign.Center)
           .backgroundColor(COLOR_CARD)
           .borderRadius(8)
         }
 
+        if (index === this.selectedIndex) {
+          Text('当前视频').fontSize(11).fontColor(COLOR_CYAN)
+            .backgroundColor('#D9000000').borderRadius(5)
+            .padding({ left: 7, right: 7, top: 4, bottom: 4 })
+            .margin(8).align(Alignment.TopStart)
+        }
         // 封面底部渐变 + 播放数 / 时长
         Column()
           .width('100%')
@@ -63,7 +67,8 @@ export struct DiscoverPage {
           .align(Alignment.BottomStart)
         Row() {
           if (item.playCount >= 0) {
-            Text(`▶ ${formatCount(item.playCount)}`)
+            Image($r('app.media.ic_play')).width(13).height(13).margin({ right: 4 })
+            Text(formatCount(item.playCount))
               .fontSize(12)
               .fontWeight(FontWeight.Medium)
               .fontColor(COLOR_WHITE)
@@ -77,7 +82,7 @@ export struct DiscoverPage {
           }
         }
         .width('100%')
-        .padding(10)
+        .padding(8)
         .align(Alignment.BottomStart)
       }
       .width('100%')
@@ -104,6 +109,7 @@ export struct DiscoverPage {
       .padding({ left: 2, right: 2, top: 8, bottom: 3 })
     }
     .width('100%')
+    .focusable(true)
     .onClick(() => {
       this.onSelect(index);
     })
@@ -116,22 +122,22 @@ export struct DiscoverPage {
           FlowItem() {
             this.coverCard(item, index)
           }
-        }, (item: MediaItem) => item.id)
+        }, (item: MediaItem, index: number) => `${index}:${item.id}:${item.thumbnail}`)
       }
       .columnsTemplate('1fr 1fr')
       .columnsGap(8)
-      .rowsGap(8)
-      .padding({ left: 16, right: 16, top: this.topInset + 8, bottom: 22 })
+      .rowsGap(16)
+      .padding({ left: 10, right: 10, top: 6, bottom: 22 })
       .width('100%')
       .height('100%')
-      .backgroundColor(COLOR_BG)
+      .backgroundColor(COLOR_CARD)
       .onReachEnd(() => {
         this.onLoadMore();
       })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(COLOR_BG)
+    .backgroundColor(COLOR_CARD)
     .onRefreshing(() => {
       this.onRefresh();
     })
