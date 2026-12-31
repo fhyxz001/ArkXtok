@@ -1,0 +1,138 @@
+{
+  "author": "fhyxz001",
+  "categories": [
+    {
+      "id": "all",
+      "label": "全部分类",
+      "value": ""
+    },
+    {
+      "id": "beautiful-girl",
+      "label": "美少女",
+      "value": "beautiful-girl"
+    },
+    {
+      "id": "kyonyu",
+      "label": "巨乳",
+      "value": "kyonyu"
+    },
+    {
+      "id": "shaved",
+      "label": "白虎",
+      "value": "shaved"
+    },
+    {
+      "id": "anime",
+      "label": "动漫",
+      "value": "anime"
+    },
+    {
+      "id": "lolita",
+      "label": "萝莉",
+      "value": "lolita"
+    },
+    {
+      "id": "gay",
+      "label": "Gay",
+      "value": "gay"
+    }
+  ],
+  "channels": [
+    {
+      "id": "daily",
+      "label": "日榜",
+      "value": "timely"
+    },
+    {
+      "id": "weekly",
+      "label": "周榜",
+      "value": "weekly"
+    },
+    {
+      "id": "monthly",
+      "label": "月榜",
+      "value": "monthly"
+    },
+    {
+      "id": "all",
+      "label": "总榜",
+      "value": "all"
+    }
+  ],
+  "description": "Pektino 排行榜数据源（日榜 / 周榜 / 月榜 / 总榜）",
+  "homepage": "https://pektino.com/zh-CN",
+  "id": "pektino",
+  "mapping": {
+    "author": [
+      "tweet_account",
+      "author"
+    ],
+    "commentCount": [
+      "commentCount",
+      "_count.comments"
+    ],
+    "duration": [
+      "time",
+      "duration"
+    ],
+    "durationUnit": "auto",
+    "favoriteCount": "favorite",
+    "id": [
+      "id",
+      "url_cd"
+    ],
+    "playCount": "pv",
+    "publishedAt": "posted_at",
+    "sourceUrl": "tweet_url",
+    "thumbnail": "thumbnail",
+    "title": [
+      "title",
+      "anime_title"
+    ],
+    "videoUrl": [
+      "mp4",
+      "url",
+      "video_url",
+      "src",
+      "source"
+    ]
+  },
+  "name": "Pektino",
+  "pagination": {
+    "currentPagePath": "currentPage",
+    "itemsPath": "items",
+    "pageStart": 1,
+    "perPage": 30,
+    "totalPagesPath": "lastPage"
+  },
+  "request": {
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "GET",
+    "query": {
+      "category": "{category}",
+      "isFilteredOnly": "0",
+      "page": "{page}",
+      "per_page": "{perPage}",
+      "range": "{channel}",
+      "sort": "{sort}"
+    },
+    "url": "https://pektino.com/api/media"
+  },
+  "schemaVersion": 1,
+  "sorts": [
+    {
+      "id": "pv",
+      "label": "播放最多",
+      "value": "pv"
+    },
+    {
+      "id": "favorite",
+      "label": "收藏最多",
+      "value": "favorite"
+    }
+  ],
+  "type": "http-json",
+  "version": "1.0.0"
+}
