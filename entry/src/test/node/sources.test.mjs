@@ -33,7 +33,7 @@ before(async () => {
     return request.url === '/' ? send(200, 'text/html', fixture('sfmcompile-page.html')) : send(404, 'text/html', 'no');
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  rcpTest.route = (url) => url.hostname.endsWith('.invalid') ?
+  rcpTest.route = (url) => ['twiclip.app', 'sfmcompile.club'].includes(url.hostname) ?
     new URL(url.pathname + url.search, `http://127.0.0.1:${server.address().port}`) : new URL('http://127.0.0.1:1/');
   sources.start();
   await plugins.load();

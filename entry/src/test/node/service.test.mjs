@@ -112,6 +112,8 @@ function dav(request, reply, body, raw) {
 }
 
 let server;
+const mockMediaHost = (host) => host.endsWith('.com') || host.endsWith('.invalid') ||
+  host === 'twiclip.app' || host === 'sfmcompile.club';
 let online = true;
 before(async () => {
   server = http.createServer((request, reply) => {
@@ -122,7 +124,7 @@ before(async () => {
       let body = null;
       try { body = JSON.parse(raw.toString()); } catch { /* 不是 JSON */ }
       nas.seen.push({ host, port, method: request.method, path: request.url, auth: request.headers.authorization, body });
-      if (host.endsWith('.com') || host.endsWith('.invalid')) return request.url.includes('gone') ? (reply.writeHead(404), reply.end('no')) : media(reply, request);
+      if (mockMediaHost(host)) return request.url.includes('gone') ? (reply.writeHead(404), reply.end('no')) : media(reply, request);
       if (port === '2617') return xtok(request, reply, body);
       if (port === '5005') return dav(request, reply, body, raw);
       reply.writeHead(404); reply.end();
@@ -133,7 +135,7 @@ before(async () => {
   rcpTest.route = (url) => {
     const isNas = ['192.168.1.10', '192.168.1.99'].includes(url.hostname) && ['2617', '5005'].includes(url.port);
     if (isNas && online) return local(url);
-    return url.hostname.endsWith('.com') || url.hostname.endsWith('.invalid') ? local(url) : new URL('http://127.0.0.1:1/');
+    return mockMediaHost(url.hostname) ? local(url) : new URL('http://127.0.0.1:1/');
   };
   settings.load();
   network.start();
