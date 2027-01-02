@@ -1,0 +1,23 @@
+{
+  "routerMap": [
+    { "name": "Player", "pageSourceFile": "src/main/ets/pages/player/PlayerPage.ets", "buildFunction": "PlayerBuilder" },
+    { "name": "Search", "pageSourceFile": "src/main/ets/pages/search/SearchPage.ets", "buildFunction": "SearchBuilder" },
+    { "name": "Settings", "pageSourceFile": "src/main/ets/pages/settings/SettingsPage.ets", "buildFunction": "SettingsBuilder" },
+    { "name": "Preferences", "pageSourceFile": "src/main/ets/pages/settings/PreferencesPage.ets", "buildFunction": "PreferencesBuilder" },
+    { "name": "Proxy", "pageSourceFile": "src/main/ets/pages/settings/ProxyPage.ets", "buildFunction": "ProxyBuilder" },
+    { "name": "Backup", "pageSourceFile": "src/main/ets/pages/settings/BackupPage.ets", "buildFunction": "BackupBuilder" },
+    { "name": "About", "pageSourceFile": "src/main/ets/pages/settings/AboutPage.ets", "buildFunction": "AboutBuilder" },
+    { "name": "Plugins", "pageSourceFile": "src/main/ets/pages/plugins/PluginsPage.ets", "buildFunction": "PluginsBuilder" },
+    { "name": "Album", "pageSourceFile": "src/main/ets/pages/me/AlbumPage.ets", "buildFunction": "AlbumBuilder" },
+    { "name": "Author", "pageSourceFile": "src/main/ets/pages/me/AuthorPage.ets", "buildFunction": "AuthorBuilder" },
+    { "name": "Records", "pageSourceFile": "src/main/ets/pages/me/RecordsPage.ets", "buildFunction": "RecordsBuilder" },
+    { "name": "Duplicates", "pageSourceFile": "src/main/ets/pages/local/DuplicatesPage.ets", "buildFunction": "DuplicatesBuilder" },
+    { "name": "Nas", "pageSourceFile": "src/main/ets/pages/nas/NasPage.ets", "buildFunction": "NasBuilder" },
+    { "name": "NasSetup", "pageSourceFile": "src/main/ets/pages/nas/NasSetupPage.ets", "buildFunction": "NasSetupBuilder" },
+    { "name": "NasAdvanced", "pageSourceFile": "src/main/ets/pages/nas/NasAdvancedPage.ets", "buildFunction": "NasAdvancedBuilder" },
+    { "name": "NasLibrary", "pageSourceFile": "src/main/ets/pages/nas/NasLibraryPage.ets", "buildFunction": "NasLibraryBuilder" },
+    { "name": "NasFiles", "pageSourceFile": "src/main/ets/pages/nas/NasFilesPage.ets", "buildFunction": "NasFilesBuilder" },
+    { "name": "NasTasks", "pageSourceFile": "src/main/ets/pages/nas/NasTasksPage.ets", "buildFunction": "NasTasksBuilder" },
+    { "name": "NasUpload", "pageSourceFile": "src/main/ets/pages/nas/NasUploadPage.ets", "buildFunction": "NasUploadBuilder" }
+  ]
+}

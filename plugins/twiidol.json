@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "id": "twiidol",
+  "name": "TwiIdol",
+  "version": "1.0.0",
+  "author": "fhyxz001",
+  "description": "日榜、周榜、月榜、年榜、点赞榜，以及最新和随机。站点不提供播放数、点赞数和时长",
+  "homepage": "https://www.twiidol.com/zh-cn/ranking",
+  "termsUrl": "https://www.twiidol.com/zh-cn/terms",
+  "hosts": ["www.twiidol.com"],
+  "mediaHosts": ["video.twimg.com"],
+  "imageHosts": ["pbs.twimg.com", "www.twiidol.com"],
+  "recommend": ["daily", "weekly", "random"],
+  "requests": {
+    "ranking": {
+      "url": "https://www.twiidol.com/api/ranking",
+      "query": {
+        "range": "{range}",
+        "limit": "{perPage}",
+        "metric": "{metric}",
+        "cursor": { "value": "{cursor}", "omit": [""] }
+      },
+      "headers": {
+        "Accept": "application/json",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.7",
+        "Referer": "https://www.twiidol.com/zh-cn/ranking"
+      },
+      "response": { "type": "json", "itemsPath": "items" },
+      "pagination": { "type": "cursor", "perPage": 30, "nextCursorPath": "nextCursor" }
+    },
+    "history": {
+      "url": "https://www.twiidol.com/api/history",
+      "query": {
+        "range": "1y",
+        "limit": "{perPage}",
+        "cursor": { "value": "{cursor}", "omit": [""] }
+      },
+      "headers": {
+        "Accept": "application/json",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.7",
+        "Referer": "https://www.twiidol.com/zh-cn/ranking"
+      },
+      "response": { "type": "json", "itemsPath": "items" },
+      "pagination": { "type": "cursor", "perPage": 30, "nextCursorPath": "nextCursor" }
+    },
+    "random": {
+      "url": "https://www.twiidol.com/api/history",
+      "query": { "range": "1y", "limit": "{perPage}", "random": "1", "seed": "{seed}" },
+      "headers": {
+        "Accept": "application/json",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.7",
+        "Referer": "https://www.twiidol.com/zh-cn/ranking"
+      },
+      "response": { "type": "json", "itemsPath": "items" },
+      "pagination": { "type": "random", "perPage": 30 }
+    }
+  },
+  "channels": [
+    { "id": "daily", "label": "日榜", "request": "ranking", "vars": { "range": "24h", "metric": "downloads" } },
+    { "id": "weekly", "label": "周榜", "request": "ranking", "vars": { "range": "1w", "metric": "downloads" } },
+    { "id": "monthly", "label": "月榜", "request": "ranking", "vars": { "range": "1m", "metric": "downloads" } },
+    { "id": "yearly", "label": "年榜", "request": "ranking", "vars": { "range": "1y", "metric": "downloads" } },
+    { "id": "weekly_likes", "label": "周赞", "request": "ranking", "vars": { "range": "1w", "metric": "likes" } },
+    { "id": "monthly_likes", "label": "月赞", "request": "ranking", "vars": { "range": "1m", "metric": "likes" } },
+    { "id": "yearly_likes", "label": "年赞", "request": "ranking", "vars": { "range": "1y", "metric": "likes" } },
+    { "id": "newest", "label": "最新", "request": "history" },
+    { "id": "random", "label": "随机", "request": "random" }
+  ],
+  "mapping": {
+    "platform": "x",
+    "videoUrl": { "from": "bestVideoUrl", "match": "^[^?#]+\\.mp4(?:\\?.*)?$", "flags": "i", "output": "{0}" },
+    "id": [
+      { "from": "tweetId", "match": "^\\d{10,25}$" },
+      { "from": "mediaKey", "match": "^\\d{10,25}$" }
+    ],
+    "thumbnail": "thumbnailUrl",
+    "author": "userName",
+    "sourceUrl": { "template": "https://x.com/i/web/status/{@id}" },
+    "title": ["userDisplayName", { "template": "@{@author}" }, "@id"],
+    "publishedAt": ["createdAt", "ts"]
+  }
+}

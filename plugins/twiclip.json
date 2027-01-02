@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "id": "twiclip",
+  "name": "TwiClip",
+  "version": "1.0.0",
+  "author": "fhyxz001",
+  "description": "多站聚合：热门、日榜、周榜、月榜、最新和全部，部分点赞数为估算值",
+  "homepage": "https://twiclip.app/",
+  "termsUrl": "https://twiclip.app/terms.html",
+  "hosts": ["twiclip.app"],
+  "mediaHosts": ["twiclip.app", "video.twimg.com", "pektino.com", "www.pektino.com"],
+  "imageHosts": ["pbs.twimg.com"],
+  "recommend": ["daily", "trending", "newest"],
+  "requests": {
+    "clips": {
+      "url": "https://twiclip.app/api/clips",
+      "query": { "board": "{board}", "sort": "{sort}", "offset": "{offset}", "likes": "0" },
+      "headers": {
+        "Accept": "application/json",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.7",
+        "Referer": "https://twiclip.app/"
+      },
+      "defaultSort": "rank",
+      "response": { "type": "json", "itemsPath": "items" },
+      "pagination": { "type": "offset", "perPage": 40, "totalPath": "total" }
+    }
+  },
+  "channels": [
+    { "id": "trending", "label": "热门", "request": "clips", "vars": { "board": "heat" }, "sortable": false },
+    { "id": "daily", "label": "日榜", "request": "clips", "vars": { "board": "1d" } },
+    { "id": "weekly", "label": "周榜", "request": "clips", "vars": { "board": "7d" } },
+    { "id": "monthly", "label": "月榜", "request": "clips", "vars": { "board": "30d" } },
+    { "id": "newest", "label": "最新", "request": "clips", "vars": { "board": "newest" }, "sortable": false, "perPage": 20 },
+    { "id": "all", "label": "全部", "request": "clips", "vars": { "board": "all" } }
+  ],
+  "sorts": [
+    { "id": "default", "label": "默认", "value": "rank" },
+    { "id": "favorite", "label": "点赞最多", "value": "likes" },
+    { "id": "pv", "label": "播放最多", "value": "views" },
+    { "id": "duration_desc", "label": "时长最长", "value": "duration" },
+    { "id": "newest", "label": "最近添加", "value": "recent" }
+  ],
+  "mapping": {
+    "platform": "x",
+    "durationUnit": "s",
+    "videoUrl": { "from": "id", "match": "^[A-Za-z0-9_-]{4,128}$", "output": "https://twiclip.app/media/video/{0}" },
+    "id": [
+      { "from": "id", "match": "^(?:twixive|cosxive)-(\\d{10,25})$" },
+      { "from": "id", "match": "^x-(\\d{10,25})(?:-1)?$" },
+      { "from": "id", "match": "^x-(\\d{10,25})-(\\d+)$", "output": "{1}_{2}" },
+      { "template": "twiclip_{id}", "safe": true }
+    ],
+    "urlCd": { "from": "id", "match": "^pektino-([A-Za-z0-9_-]{6,32})$" },
+    "clipId": "id",
+    "thumbnail": { "template": "https://twiclip.app/media/cover/{id}" },
+    "sourceUrl": "page",
+    "author": "author",
+    "title": [
+      { "from": "caption", "requires": "@author", "remove": "^@[A-Za-z0-9_]{1,30}(?:\\s*·\\s*|\\s+|$)" },
+      { "template": "@{@author}" },
+      "caption",
+      { "template": "TwiClip #{rank}" },
+      { "template": "TwiClip #{@index}" }
+    ],
+    "duration": "duration_seconds",
+    "playCount": "views",
+    "favoriteCount": "likes",
+    "likesEstimated": "estimated_likes"
+  },
+  "links": {
+    "type": "redirect",
+    "key": "clipId",
+    "url": "https://twiclip.app/tweet/{clipId}",
+    "headers": {
+      "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+      "Referer": "https://twiclip.app/"
+    }
+  }
+}

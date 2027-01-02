@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "id": "sfmcompile",
+  "name": "SFMCompile",
+  "version": "1.0.0",
+  "author": "fhyxz001",
+  "description": "按发布时间排列。站点不提供播放数、点赞数和时长",
+  "homepage": "https://sfmcompile.club/",
+  "termsUrl": "https://sfmcompile.club/",
+  "hosts": ["sfmcompile.club"],
+  "mediaHosts": ["sfmcompile.club"],
+  "minIntervalMs": 1200,
+  "recommend": ["newest"],
+  "requests": {
+    "posts": {
+      "url": "https://sfmcompile.club/page/{page}/",
+      "firstUrl": "https://sfmcompile.club/",
+      "headers": {
+        "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": "https://sfmcompile.club/"
+      },
+      "response": {
+        "type": "html",
+        "flags": "i",
+        "itemStart": "<article\\b",
+        "itemEnd": "</article>",
+        "emptyStatus": [404],
+        "fields": [
+          { "names": ["video"], "pattern": "https?://sfmcompile\\.club/wp-content/uploads/[^\\s\"'<>]+\\.mp4", "flags": "i" },
+          { "names": ["poster"], "pattern": "poster=[\"'](https?://[^\"']+)[\"']", "flags": "i" },
+          {
+            "names": ["detail", "slug", "title"],
+            "pattern": "<a[^<>]+href=[\"'](https://sfmcompile\\.club/([a-z0-9-]+)/)[\"'][^<>]*>([^<]{2,200})</a>",
+            "flags": "i"
+          }
+        ]
+      },
+      "pagination": { "type": "page", "minItems": 1 }
+    }
+  },
+  "channels": [
+    { "id": "newest", "label": "最新", "request": "posts" }
+  ],
+  "mapping": {
+    "videoUrl": { "from": "video", "upgrade": true },
+    "id": [
+      { "template": "sfmcompile_{slug}", "safe": true },
+      { "from": "@videoUrl", "match": "/([^/?#]+)\\.mp4$", "flags": "i", "output": "sfmcompile_{1}", "safe": true }
+    ],
+    "thumbnail": { "from": "poster", "upgrade": true },
+    "sourceUrl": ["detail", "@videoUrl"],
+    "title": [
+      { "from": "title", "decode": "html" },
+      "slug",
+      { "from": "@videoUrl", "match": "/([^/?#]+)\\.mp4$", "flags": "i" }
+    ]
+  }
+}

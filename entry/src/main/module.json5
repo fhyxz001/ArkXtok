@@ -6,7 +6,9 @@
         "exported": true,
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
+        "launchType": "singleton",
         "name": "EntryAbility",
+        "orientation": "portrait",
         "skills": [
           {
             "actions": [
@@ -14,6 +16,20 @@
             ],
             "entities": [
               "entity.system.home"
+            ]
+          },
+          {
+            "actions": [
+              "ohos.want.action.viewData"
+            ],
+            "entities": [
+              "entity.system.browsable"
+            ],
+            "uris": [
+              {
+                "host": "pair",
+                "scheme": "xtok"
+              }
             ]
           }
         ],
@@ -35,8 +51,21 @@
     "requestPermissions": [
       {
         "name": "ohos.permission.INTERNET"
+      },
+      {
+        "name": "ohos.permission.GET_NETWORK_INFO"
+      },
+      {
+        "name": "ohos.permission.ACCESS_BIOMETRIC"
+      },
+      {
+        "name": "ohos.permission.PRIVACY_WINDOW"
+      },
+      {
+        "name": "ohos.permission.VIBRATE"
       }
     ],
+    "routerMap": "$profile:route_map",
     "type": "entry"
   }
 }

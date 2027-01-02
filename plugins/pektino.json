@@ -1,138 +1,147 @@
 {
+  "schemaVersion": 2,
+  "id": "pektino",
+  "name": "Pektino",
+  "version": "2.0.0",
   "author": "fhyxz001",
-  "categories": [
-    {
-      "id": "all",
-      "label": "全部分类",
-      "value": ""
+  "description": "日榜、周榜、月榜、总榜，以及宝藏发掘、飙升和随机，支持分类与排序",
+  "homepage": "https://pektino.com/zh-CN",
+  "hosts": ["pektino.com"],
+  "mediaHosts": ["video.twimg.com", "pektino.com", "www.pektino.com"],
+  "imageHosts": ["pbs.twimg.com"],
+  "recommend": ["daily", "weekly", "random"],
+  "requests": {
+    "api": {
+      "url": "https://pektino.com/api/media",
+      "query": {
+        "page": "{page}",
+        "per_page": "{perPage}",
+        "range": "{range}",
+        "ids": "",
+        "category": "{category}",
+        "isFilteredOnly": "0",
+        "sort": "{sort}"
+      },
+      "headers": { "Accept": "application/json" },
+      "defaultSort": "pv",
+      "response": { "type": "json", "itemsPath": "items" },
+      "pagination": {
+        "type": "page",
+        "perPage": 30,
+        "currentPagePath": "currentPage",
+        "totalPagesPath": "lastPage"
+      }
     },
-    {
-      "id": "beautiful-girl",
-      "label": "美少女",
-      "value": "beautiful-girl"
+    "site": {
+      "url": "https://pektino.com/{path}",
+      "query": {
+        "sort": { "value": "{sort}", "omit": [""] },
+        "page": { "value": "{page}", "omit": ["1"] }
+      },
+      "headers": {
+        "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"
+      },
+      "response": {
+        "type": "embedded-json",
+        "marker": "self.__next_f.push(",
+        "arrayKeys": ["initialItems", "items", "movies", "videos"],
+        "requireKeys": [["url", "mp4"], ["id", "url_cd"]]
+      },
+      "pagination": {
+        "type": "page",
+        "minItems": 20,
+        "lastPagePattern": "[?&;]page=([0-9]{1,6})"
+      }
     },
-    {
-      "id": "kyonyu",
-      "label": "巨乳",
-      "value": "kyonyu"
-    },
-    {
-      "id": "shaved",
-      "label": "白虎",
-      "value": "shaved"
-    },
-    {
-      "id": "anime",
-      "label": "动漫",
-      "value": "anime"
-    },
-    {
-      "id": "lolita",
-      "label": "萝莉",
-      "value": "lolita"
-    },
-    {
-      "id": "gay",
-      "label": "Gay",
-      "value": "gay"
+    "random": {
+      "url": "https://pektino.com/zh-CN/random",
+      "headers": {
+        "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+        "Cache-Control": "no-cache"
+      },
+      "response": {
+        "type": "embedded-json",
+        "marker": "self.__next_f.push(",
+        "arrayKeys": ["initialItems", "items", "movies", "videos"],
+        "requireKeys": [["url", "mp4"], ["id", "url_cd"]]
+      },
+      "pagination": { "type": "random" }
     }
-  ],
+  },
   "channels": [
     {
-      "id": "daily",
-      "label": "日榜",
-      "value": "timely"
+      "id": "daily", "label": "日榜", "request": "api", "vars": { "range": "timely" },
+      "fallback": { "request": "site", "vars": { "path": "zh-CN" } }
     },
     {
-      "id": "weekly",
-      "label": "周榜",
-      "value": "weekly"
+      "id": "weekly", "label": "周榜", "request": "api", "vars": { "range": "weekly" },
+      "fallback": { "request": "site", "vars": { "path": "zh-CN/weekly" } }
     },
     {
-      "id": "monthly",
-      "label": "月榜",
-      "value": "monthly"
+      "id": "monthly", "label": "月榜", "request": "api", "vars": { "range": "monthly" },
+      "fallback": { "request": "site", "vars": { "path": "zh-CN/monthly" } }
     },
     {
-      "id": "all",
-      "label": "总榜",
-      "value": "all"
+      "id": "all", "label": "总榜", "request": "api", "vars": { "range": "all" },
+      "fallback": { "request": "site", "vars": { "path": "zh-CN/all" } }
+    },
+    {
+      "id": "treasure", "label": "宝藏发掘", "request": "site", "vars": { "path": "zh-CN/treasure" },
+      "defaultSort": "favorite",
+      "withCategory": { "request": "api", "vars": { "range": "all" } }
+    },
+    {
+      "id": "trending", "label": "飙升", "request": "site", "vars": { "path": "zh-CN/trending" },
+      "withCategory": { "request": "api", "vars": { "range": "all" } }
+    },
+    {
+      "id": "random", "label": "随机", "request": "random", "sortable": false,
+      "withCategory": { "request": "api", "vars": { "range": "all" } }
     }
   ],
-  "description": "Pektino 排行榜数据源（日榜 / 周榜 / 月榜 / 总榜）",
-  "homepage": "https://pektino.com/zh-CN",
-  "id": "pektino",
-  "mapping": {
-    "author": [
-      "tweet_account",
-      "author"
-    ],
-    "commentCount": [
-      "commentCount",
-      "_count.comments"
-    ],
-    "duration": [
-      "time",
-      "duration"
-    ],
-    "durationUnit": "auto",
-    "favoriteCount": "favorite",
-    "id": [
-      "id",
-      "url_cd"
-    ],
-    "playCount": "pv",
-    "publishedAt": "posted_at",
-    "sourceUrl": "tweet_url",
-    "thumbnail": "thumbnail",
-    "title": [
-      "title",
-      "anime_title"
-    ],
-    "videoUrl": [
-      "mp4",
-      "url",
-      "video_url",
-      "src",
-      "source"
-    ]
-  },
-  "name": "Pektino",
-  "pagination": {
-    "currentPagePath": "currentPage",
-    "itemsPath": "items",
-    "pageStart": 1,
-    "perPage": 30,
-    "totalPagesPath": "lastPage"
-  },
-  "request": {
-    "headers": {
-      "Accept": "application/json"
-    },
-    "method": "GET",
-    "query": {
-      "category": "{category}",
-      "isFilteredOnly": "0",
-      "page": "{page}",
-      "per_page": "{perPage}",
-      "range": "{channel}",
-      "sort": "{sort}"
-    },
-    "url": "https://pektino.com/api/media"
-  },
-  "schemaVersion": 1,
   "sorts": [
-    {
-      "id": "pv",
-      "label": "播放最多",
-      "value": "pv"
-    },
-    {
-      "id": "favorite",
-      "label": "收藏最多",
-      "value": "favorite"
-    }
+    { "id": "default", "label": "默认排序", "value": "" },
+    { "id": "pv", "label": "播放最多" },
+    { "id": "favorite", "label": "收藏最多" }
   ],
-  "type": "http-json",
-  "version": "1.0.0"
+  "categories": [
+    { "id": "all", "label": "全部分类", "value": "" },
+    { "id": "beautiful-girl", "label": "美少女" },
+    { "id": "kyonyu", "label": "巨乳" },
+    { "id": "shaved", "label": "白虎" },
+    { "id": "anime", "label": "动漫" },
+    { "id": "lolita", "label": "萝莉" },
+    { "id": "gay", "label": "Gay" }
+  ],
+  "mapping": {
+    "platform": "x",
+    "durationUnit": "auto",
+    "videoUrl": ["mp4", "url", "video_url", "src", "source"],
+    "id": [{ "from": "id", "safe": true }, { "from": "url_cd", "safe": true }],
+    "idFromUrl": true,
+    "urlCd": "url_cd",
+    "thumbnail": "thumbnail",
+    "sourceUrl": { "from": "tweet_url", "upgrade": true },
+    "author": ["tweet_account", "author"],
+    "title": ["title", "anime_title", { "template": "@{@author}" }, "url_cd", "@id"],
+    "duration": ["time", "duration"],
+    "playCount": "pv",
+    "favoriteCount": "favorite",
+    "commentCount": ["commentCount", "_count.comments"],
+    "publishedAt": "posted_at"
+  },
+  "links": {
+    "type": "html",
+    "key": "urlCd",
+    "url": "https://pektino.com/zh-CN/movie/{urlCd}",
+    "headers": { "Accept": "text/html,application/xhtml+xml" },
+    "marker": "self.__next_f.push(",
+    "sourceUrl": [
+      { "from": "@page", "match": "\"tweet_url\"\\s*:\\s*\"([^\"]+)\"", "decode": "json", "upgrade": true },
+      { "from": "@page", "match": "https?://(?:x|twitter)\\.com/[A-Za-z0-9_]{1,30}/status/\\d+", "flags": "i", "upgrade": true }
+    ],
+    "author": { "from": "@page", "match": "\"tweet_account\"\\s*:\\s*\"([^\"]+)\"" }
+  }
 }

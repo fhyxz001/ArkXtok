@@ -1,8 +1,26 @@
 {
   "color": [
-    {
-      "name": "start_window_background",
-      "value": "#000000"
-    }
+    { "name": "start_window_background", "value": "#000000" },
+    { "name": "bg", "value": "#FFFFFF" },
+    { "name": "raised", "value": "#F8F8F8" },
+    { "name": "card", "value": "#F8F8F8" },
+    { "name": "fill", "value": "#EEEEF0" },
+    { "name": "fill_high", "value": "#E5E5E9" },
+    { "name": "fill_press", "value": "#14161823" },
+    { "name": "line", "value": "#DBDBDF" },
+    { "name": "line_strong", "value": "#777780" },
+    { "name": "ink", "value": "#161823" },
+    { "name": "ink_soft", "value": "#5C5D65" },
+    { "name": "ink_faint", "value": "#85868F" },
+    { "name": "ink_inverse", "value": "#FFFFFF" },
+    { "name": "accent", "value": "#FE2C55" },
+    { "name": "accent_ink", "value": "#C01038" },
+    { "name": "accent_tint", "value": "#FFE8ED" },
+    { "name": "on_accent", "value": "#FFFFFF" },
+    { "name": "feedback", "value": "#088A86" },
+    { "name": "danger", "value": "#C01038" },
+    { "name": "tab_bar", "value": "#FFFFFF" },
+    { "name": "skeleton", "value": "#EEEEF0" },
+    { "name": "skeleton_light", "value": "#F9F9FB" }
   ]
 }
